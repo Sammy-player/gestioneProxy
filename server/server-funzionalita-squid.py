@@ -2,7 +2,9 @@ import socket
 import subprocess
 import time
 import sys
-from Funzioni import FZ
+import json
+import os
+from Funzioni import FZ, GestoreListe
 
 
 HOST = "0.0.0.0"
@@ -21,6 +23,8 @@ CODE_MOODLE_STOP = "10"
 CODE_CISCO_STATUS = "11"
 CODE_CISCO_START = "12"
 CODE_CISCO_STOP = "13"
+# Codici comando per le whitelist
+CODE_UPDATE_LIST = "14"
 
 RESPONSE_TEST_OK = "50"
 RESPONSE_SQUID_OK = RESPONSE_OK = "OK"
@@ -42,7 +46,16 @@ OBJ_FUNZIONI_CISCO=FZ("CISCO",SQUID_CONF,
     "/opt/gestioneProxy/server/cisco/squid_exam",
     SQUID_CONF_ORI
 )
-
+OBJ_LISTE = GestoreListe(
+    {
+        "blacklist": "/etc/squid/blacklist.txt",
+        "siti_video": "/etc/squid/siti_video.txt",
+        "siti_giochi": "/etc/squid/siti_giochi.txt",
+        "siti_ai": "/etc/squid/siti_ai.txt",
+        "exam_whitelist": "/etc/squid/whitelist/exam_domains.txt",
+    },
+    OBJ_FUNZIONI,
+)
 
 def get_squid_state():
     """
@@ -209,7 +222,7 @@ def stop_squid():
     return wait_for_squid_stop()
 
 
-def handle_command(code):
+def handle_command(code, parameter=None):
     """
     Gestisce i codici ricevuti dal backend.
     """
@@ -272,6 +285,16 @@ def handle_command(code):
         if OBJ_FUNZIONI.getStatus():
             return RESPONSE_OK
         return RESPONSE_NOK
+        # GESTIONE LISTE
+    if code == CODE_UPDATE_LIST:
+        if not parameter:
+            return RESPONSE_ERROR
+        dati = json.loads(parameter)
+        if OBJ_LISTE.aggiorna_lista(dati.get("lista", ""), dati.get("domini", [])):
+            return RESPONSE_OK
+        return RESPONSE_NOK
+
+
 
     #return RESPONSE_ERROR
     print("Codice sconosciuto: ",code)
@@ -328,7 +351,7 @@ def handle_client(connection, address):
             flush=True,
         )
 
-        response = handle_command(code)
+        response = handle_command(code, parameter)
 
     except Exception as error:
         print(

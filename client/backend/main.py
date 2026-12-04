@@ -16,6 +16,9 @@ from rotteGestioneAttributiProxy import (
 from rotteGestioneFunzionalita import (
     router as functionality_router,
 )
+from rotteGestioneListe import (
+    router as lists_router,
+)
 from schemas import LoginRequest
 
 
@@ -33,6 +36,8 @@ app = FastAPI(lifespan=lifespan)
 
 app.include_router(proxy_router)
 app.include_router(functionality_router)
+app.include_router(lists_router)
+
 
 
 # Permette al frontend React/Vite di chiamare il backend

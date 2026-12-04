@@ -100,3 +100,23 @@ class Funzionalita(Base):
         String(255),
         nullable=False,
     )
+
+
+class ListaDominio(Base):
+    __tablename__ = "liste_domini"
+
+    id: Mapped[int] = mapped_column(
+        primary_key=True,
+        autoincrement=True,
+    )
+
+    codice_lista: Mapped[str] = mapped_column(
+        String(50),
+        index=True,
+        nullable=False,
+    )
+
+    dominio: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+    )

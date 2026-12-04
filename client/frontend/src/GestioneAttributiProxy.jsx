@@ -70,7 +70,7 @@ function parseFormErrors(data) {
 }
 
 
-function GestioneAttributiProxy({user, onLogout, onGoToFunctions, onInfo,}) {
+function GestioneAttributiProxy({user, onLogout, onGoToFunctions, onGoToLists,onInfo,}) {
     const [proxies, setProxies] = useState([])
     const [formData, setFormData] = useState(initialForm)
     const [editingId, setEditingId] = useState(null)
@@ -364,6 +364,15 @@ function GestioneAttributiProxy({user, onLogout, onGoToFunctions, onInfo,}) {
                         <span>•</span>
                         Ruolo: <strong>{user.role}</strong>
                     </p>
+
+                    <button
+                        className="proxy-button secondary compact"
+                        type="button"
+                        onClick={onGoToLists}
+                    >
+                        Liste / Whitelist
+                    </button>
+
 
                     <button
                         className="proxy-button secondary compact"

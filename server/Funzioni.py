@@ -79,3 +79,31 @@ class FZ:
         except Exception as e:
             print(f"Errore imprevisto: {e}")
             return False
+
+class GestoreListe:
+    def __init__(self, mappa_liste: dict, obj_squid: FZ):
+        self.__mappa_liste = mappa_liste
+        self.__obj_squid = obj_squid
+
+    def aggiorna_lista(self, nome_lista: str, domini: list[str]) -> bool:
+        if nome_lista not in self.__mappa_liste:
+            print(f"❌ Lista non riconosciuta: {nome_lista}")
+            return False
+
+        percorso_file = self.__mappa_liste[nome_lista]
+        try:
+            import os
+            os.makedirs(os.path.dirname(percorso_file), exist_ok=True)
+
+            righe_pulite = [d.strip() for d in domini if d.strip()]
+            if not righe_pulite:
+                righe_pulite = ["# Lista vuota gestita da dashboard"]
+
+            with open(percorso_file, "w", encoding="utf-8") as f:
+                f.write("\n".join(righe_pulite) + "\n")
+
+            print(f"✅ Aggiornato {percorso_file} con {len(domini)} domini")
+            return self.__obj_squid.restart_squid_service()
+        except Exception as e:
+            print(f"❌ Errore scrittura lista {percorso_file}: {e}")
+            return False

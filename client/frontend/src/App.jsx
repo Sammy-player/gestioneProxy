@@ -2,6 +2,7 @@ import { useState } from 'react'
 import './App.css'
 import GestioneAttributiProxy from './GestioneAttributiProxy'
 import GestioneFunzionalita from './GestioneFunzionalita'
+import GestioneListe from './GestioneListe'
 import Info from './Info'
 
 const API_URL =
@@ -116,30 +117,39 @@ function App() {
     }
 
     if (user) {
-        if (
-            currentPage === 'functions' &&
-            selectedProxy
-        ) {
-            return (
-                <GestioneFunzionalita
-                    user={user}
-                    proxy={selectedProxy}
-                    onBack={handleBackToProxies}
-                    onLogout={handleLogout}
-                    onInfo={handleOpenInfo}
-                />
-            )
-        }
-
+    if (currentPage === 'lists') {
         return (
-            <GestioneAttributiProxy
+            <GestioneListe
                 user={user}
+                onBack={handleBackToProxies}
                 onLogout={handleLogout}
-                onGoToFunctions={handleGoToFunctions}
+            />
+        )
+    }
+
+    if (currentPage === 'functions' && selectedProxy) {
+        return (
+            <GestioneFunzionalita
+                user={user}
+                proxy={selectedProxy}
+                onBack={handleBackToProxies}
+                onLogout={handleLogout}
                 onInfo={handleOpenInfo}
             />
         )
     }
+
+    return (
+        <GestioneAttributiProxy
+            user={user}
+            onLogout={handleLogout}
+            onGoToFunctions={handleGoToFunctions}
+            onGoToLists={() => setCurrentPage('lists')}
+            onInfo={handleOpenInfo}
+        />
+    )
+}
+
 
     return (
         <main className="app">
